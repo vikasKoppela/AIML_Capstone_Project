@@ -37,4 +37,3 @@ subscriber_df["age"] = subscriber_df["age"].mask((subscriber_df["age"]<10) | (su
 print("missing age count =", subscriber_df["age"].isna().sum())
 print("missing payment mode count =", subscriber_df["payment_mode"].isna().sum())
 print("Churned subscribers = ", len(subscriber_df[subscriber_df["churned"]==1]))
-print(subscriber_df[subscriber_df["churned"]==1].mean()*100)
