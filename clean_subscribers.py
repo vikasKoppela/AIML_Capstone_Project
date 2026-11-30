@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import sqlite3
 import os
 
 subscriber_df = pd.read_csv("data/raw/subscribers.csv")
@@ -40,6 +41,15 @@ print("missing payment mode count =", subscriber_df["payment_mode"].isna().sum()
 print("Churned subscribers = ", len(subscriber_df[subscriber_df["churned"]==1]))
 
 os.makedirs("data/clean/", exist_ok=True)
-subscriber_df.to_csv("data/clean/subscribers.csv")
+subscriber_df.to_csv("data/clean/subscribers.csv", index=False)
 
 print("Successfully cleaned the data and saved in data/clean/subscribers.csv")
+
+conn = sqlite3.connect('data/tataplay.db')
+
+subscriber_df.to_sql(
+    'subscribers',
+    conn,
+    if_exists='replace',
+    index=False
+)

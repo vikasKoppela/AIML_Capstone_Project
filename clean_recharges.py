@@ -1,4 +1,5 @@
 import pandas as pd
+import sqlite3
 import os
 
 recharges_df = pd.read_csv("data/raw/recharges.csv")
@@ -32,10 +33,35 @@ print("Data type of recharge_date:", recharges_df["recharge_date"].dtype)
 print("Total successful recharge amount INR", recharges_df.loc[recharges_df["status"]=="success", "amount_inr"].sum())
 
 os.makedirs("data/clean/", exist_ok=True)
-recharges_df.to_csv("data/clean/recharges.csv")
+recharges_df.to_csv("data/clean/recharges.csv", index=False)
 
 print("Successfully cleaned the data and saved in data/clean/recharges.csv")
 
 plans_df = pd.read_csv("data/raw/plans.csv")
 
-plans_df.to_csv("data/clean/plans.csv")
+plans_df.to_csv("data/clean/plans.csv", index=False)
+
+print("Successfully copied plans data into data/clean/plans.csv")
+
+conn = sqlite3.connect('data/tataplay.db')
+
+recharges_df.to_sql(
+    'recharges',
+    conn,
+    if_exists='replace',
+    index=False
+)
+
+plans_df.to_sql(
+    'plans',
+    conn,
+    if_exists='replace',
+    index=False
+)
+
+tables = pd.read_sql_query(
+    "SELECT name FROM sqlite_master WHERE type='table'",
+    conn
+)
+
+print(tables)
