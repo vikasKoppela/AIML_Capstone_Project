@@ -1,8 +1,14 @@
 import os
 import time
-import warnings
 import requests
+import json
 import mock_llm
+import pandas as pd
+from typing import Optional, Literal
+from pydantic import BaseModel, Field, ValidationError
+from langchain_core.output_parsers import StrOutputParser,PydanticOutputParser
+from langchain_core.exceptions import OutputParserException
+from langchain_core.prompts import ChatPromptTemplate
 
 BASE_DELAY = 0.05
 MAX_RETRIES = 3
@@ -71,9 +77,7 @@ def call_llm(messages, temperature=0.0, max_tokens=300):
             if attempt < MAX_RETRIES:
                 delay = BASE_DELAY * (2 ** attempt)
                 time.sleep(delay)
-                print("429 - Rate limit exceeded. Attempting Retry...")
                 continue
-
             raise RuntimeError(
                 "Limit exceeded after 3 retries."
             )
@@ -155,3 +159,229 @@ for i in range(30):
 print("Successful requests:", successful_calls)
 print("Total mock API calls:", mock_llm._state["calls"])
 print("Recovered rate limits:", mock_llm._state["calls"] - 30)
+
+tickets_df = pd.read_csv("data/raw/tickets.csv")
+
+tickets_df = tickets_df[tickets_df["text"] != "..."]
+print(tickets_df.shape)
+
+def llm_prompt(prompt_value):
+    """
+    Convert LangChain messages into the API message format
+    and return the response from the llm_client.
+    """
+
+    messages = prompt_value.to_messages()
+
+    role_mapping = {
+        "system": "system",
+        "human": "user",
+        "ai": "assistant"
+    }
+
+    api_messages = []
+
+    for message in messages:
+
+        api_messages.append({
+            "role": role_mapping[message.type],
+            "content": message.content
+        })
+
+    return call_llm(api_messages)
+
+weak_system_prompt = ("TICKET CLASSIFIER. Classify the ticket.")
+
+weak_prompt = ChatPromptTemplate.from_messages([
+    ("system", weak_system_prompt),
+    ("human", "{ticket}")
+])
+parser = StrOutputParser()
+weak_chain = (weak_prompt | llm_prompt | parser)
+
+# Strong Prompt
+
+strong_system_prompt = """
+TICKET CLASSIFIER
+You are an expert customer support ticket classifier. Your task is to classify the customer's ticket into exactly one of the following four allowed labels:
+billing
+signal
+plan_change
+cancellation
+
+Respond with only the label. Do not create new labels.
+"""
+
+zero_shot_prompt = ChatPromptTemplate.from_messages([
+    ("system", strong_system_prompt),
+    ("human", "{ticket}")
+])
+
+zero_shot_chain = (zero_shot_prompt | llm_prompt | parser)
+
+# Few Shot 
+
+few_shot_df = pd.read_csv("data/raw/few_shot_examples.csv")
+example_text = "\n".join(f"Ticket: {row.text}\nLabel: {row.label}" for row in few_shot_df.itertuples(index=False))
+
+few_shot_system_prompt = (strong_system_prompt + "\n\nHere are examples of correctly classified tickets:\n" + example_text)
+
+few_shot_prompt = ChatPromptTemplate.from_messages([
+    ("system", few_shot_system_prompt),
+    ("human", "{ticket}")
+])
+
+few_shot_chain = (few_shot_prompt | llm_prompt | parser)
+
+def classify_tickets(chain, dataframe):
+    """
+    Classify all tickets using the supplied LangChain chain. Returns a list of predicted labels.
+    """
+    predictions = []
+
+    for ticket in dataframe["text"]:
+        prediction = chain.invoke({"ticket": ticket})
+        predictions.append(prediction.strip())
+    return predictions
+
+VALID_LABELS = [
+    "billing",
+    "signal",
+    "plan_change",
+    "cancellation"
+]
+
+def evaluate_predictions(name, predictions, actual):
+    """
+    Calculate valid label count, accuracy and recovered rate-limit count for a classification run.
+    """
+
+    valid_count = sum(prediction in VALID_LABELS for prediction in predictions)
+
+    correct_count = sum(prediction == true_label for prediction, true_label in zip(predictions, actual))
+
+    accuracy = correct_count / len(actual) * 100
+
+    # Each ticket needs one successful API call.
+    # Additional mock calls represent recovered HTTP 429 responses.
+    total_api_calls = mock_llm._state["calls"]
+    recovered_limits = total_api_calls - len(actual)
+
+    print(f"\n{name}")
+    print("-" * 40)
+    print("Valid labels:", valid_count, "out of", len(actual))
+    print("Correct predictions:", correct_count, "out of", len(actual))
+    print(f"Accuracy: {accuracy:.2f}%")
+    print("Total API calls:", total_api_calls)
+    print("Recovered rate limits:", recovered_limits)
+
+    return {
+        "valid_labels": valid_count,
+        "correct": correct_count,
+        "accuracy": accuracy,
+        "recovered_limits": recovered_limits
+    }
+
+# Running Weak Prompt
+mock_llm.reset()
+
+weak_predictions = classify_tickets(weak_chain, tickets_df)
+
+weak_results = evaluate_predictions("WEAK PROMPT", weak_predictions, tickets_df["true_category"].tolist())
+
+# Running Zero-shot Prompt
+mock_llm.reset()
+zero_shot_predictions = classify_tickets(zero_shot_chain, tickets_df)
+
+zero_shot_results = evaluate_predictions("STRONG ZERO-SHOT PROMPT", zero_shot_predictions, tickets_df["true_category"].tolist())
+
+# Running Few shot 
+mock_llm.reset()
+few_shot_predictions = classify_tickets(few_shot_chain, tickets_df)
+
+few_shot_results = evaluate_predictions("FEW-SHOT PROMPT", few_shot_predictions,tickets_df["true_category"].tolist())
+
+output_df = pd.DataFrame({
+    "ticket_id": tickets_df["ticket_id"].values,
+    "true_category": tickets_df["true_category"].values,
+    "zero_shot": zero_shot_predictions,
+    "few_shot": few_shot_predictions
+})
+
+os.makedirs("outputs", exist_ok=True)
+
+output_df.to_csv("outputs/ticket_classification.csv", index=False)
+
+print("\ticket_classification.csv saved successfully.")
+
+# Wrong tickets..
+
+wrong_predictions = output_df[output_df["few_shot"] != output_df["true_category"]]
+
+print("\nIncorrectly classified few-shot tickets:")
+print(wrong_predictions)
+
+class TicketRecord(BaseModel):
+    """Validated structured information extracted from a support ticket."""
+
+    subscriber_id: Optional[str] = None
+    category: Literal[
+        "billing",
+        "signal",
+        "plan_change",
+        "cancellation",
+        "other"
+    ]
+    urgency: int = Field(ge=1, le=5)
+    wants_refund: bool
+
+# Example 1: String "3" should become integer 3
+record = TicketRecord(
+    subscriber_id="TP01234",
+    category="billing",
+    urgency="3",
+    wants_refund=True
+)
+
+print("String urgency converted:", record.urgency)
+print("Urgency data type:", type(record.urgency).__name__)
+
+# Example 2: Urgency 9 is outside the allowed range
+try:
+    TicketRecord(
+        subscriber_id="TP01234",
+        category="billing",
+        urgency=9,
+        wants_refund=True
+    )
+except ValidationError as e:
+    for error in e.errors():
+        print("Validation error:", "field =", error["loc"], "| error type =", error["type"])
+
+# Example 3: Invalid category
+try:
+    TicketRecord(
+        subscriber_id="TP01234",
+        category="refund",
+        urgency=3,
+        wants_refund=True
+    )
+except ValidationError as e:
+    for error in e.errors():
+        print("Validation error:", "field =", error["loc"], "| error type =", error["type"])
+
+
+Pyparser = PydanticOutputParser(pydantic_object=TicketRecord)
+
+prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "TICKET EXTRACTOR\n"
+        "Extract the required fields from the ticket.\n"
+        "Follow the output format instructions exactly.\n"
+        "{format_instructions}"
+    ),
+    ("human", "{ticket}")
+]).partial(format_instructions=parser.get_format_instructions())
+
+extraction_chain = prompt | call_llm | parser
