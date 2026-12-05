@@ -160,9 +160,9 @@ print("Successful requests:", successful_calls)
 print("Total mock API calls:", mock_llm._state["calls"])
 print("Recovered rate limits:", mock_llm._state["calls"] - 30)
 
-tickets_df = pd.read_csv("data/raw/tickets.csv")
+tickets_raw_df = pd.read_csv("data/raw/tickets.csv")
 
-tickets_df = tickets_df[tickets_df["text"] != "..."]
+tickets_df = tickets_raw_df[tickets_raw_df["text"] != "..."]
 print(tickets_df.shape)
 
 def llm_prompt(prompt_value):
@@ -382,6 +382,186 @@ prompt = ChatPromptTemplate.from_messages([
         "{format_instructions}"
     ),
     ("human", "{ticket}")
-]).partial(format_instructions=parser.get_format_instructions())
+]).partial(format_instructions=Pyparser.get_format_instructions())
 
-extraction_chain = prompt | call_llm | parser
+extraction_chain = prompt | call_llm | Pyparser
+
+
+def extract_ticket(ticket_text, max_retries=2):
+    """
+    Extract and validate a ticket. Retry parsing failures up to max_retries times by sending the previous invalid response and validation error back to the model.
+    """
+    global logical_requests
+    prompt_value = prompt.invoke({"ticket": ticket_text})
+    messages = []
+
+    role_mapping = {
+        "system": "system",
+        "human": "user",
+        "ai": "assistant"
+    }
+
+    for message in prompt_value.to_messages():
+        messages.append({
+            "role": role_mapping[message.type],
+            "content": message.content
+        })
+
+    first_failure_type = None
+    first_failure_reply = None
+
+    for attempt in range(1, max_retries + 2):
+
+        # Count logical model requests separately from internal 429 retries
+        
+        logical_requests += 1
+
+        reply = call_llm(
+            messages,
+            temperature=0.0,
+            max_tokens=300
+        )
+        try:
+            record = Pyparser.parse(reply)
+
+            return {
+                "status": "valid",
+                "attempts": attempt,
+                "record": record,
+                "first_failure_type": first_failure_type,
+                "first_failure_reply": first_failure_reply
+            }
+
+        except OutputParserException as exc:
+            # Identify whether the first failure was invalid JSON
+            # or valid JSON that failed Pydantic schema validation.
+            if attempt == 1:
+                first_failure_reply = reply
+                try:
+                    json.loads(reply)
+                    first_failure_type = "valid_json_schema_error"
+                except Exception as e:
+                    first_failure_type = "invalid_json"
+
+            # No more retries remaining
+            if attempt == max_retries + 1:
+                break
+
+            # Append the invalid response and validation error
+            messages.append({
+                "role": "assistant",
+                "content": reply
+            })
+
+            messages.append({
+                "role": "user",
+                "content": f"VALIDATION ERROR: {str(exc)}"
+            })
+
+    return {
+        "status": "manual_review",
+        "attempts": max_retries + 1,
+        "record": None,
+        "first_failure_type": first_failure_type,
+        "first_failure_reply": first_failure_reply
+    }
+logical_requests = 0
+mock_llm.reset()
+
+results = []
+
+for _, row in tickets_raw_df.iterrows():
+    ticket_id = row["ticket_id"]
+    ticket_text = str(row["text"])
+
+    result = extract_ticket(ticket_text)
+
+    output_record = {
+        "ticket_id": ticket_id,
+        "status": result["status"],
+        "attempts": result["attempts"],
+        "record": (json.loads(result["record"].model_dump_json()) if result["record"] is not None else None),
+        "first_failure_type": result["first_failure_type"],
+        "first_failure_reply": result["first_failure_reply"]
+    }
+    results.append(output_record)
+
+os.makedirs("outputs", exist_ok=True)
+
+output_path = "outputs/ticket_extractions.jsonl"
+
+with open(output_path, "w", encoding="utf-8") as file:
+    for result in results:
+        file.write(json.dumps(result) + "\n")
+
+results_df = pd.DataFrame(results)
+
+print("\n--- Extraction outcome counts ---")
+print(results_df["status"].value_counts())
+
+print("\n--- Attempt counts ---")
+print(results_df["attempts"].value_counts().sort_index())
+
+first_failures = []
+
+recovered_rate_limits = mock_llm._state["calls"] - logical_requests
+failure_counts = {
+    "invalid_json": 0,
+    "valid_json_schema_error": 0
+}
+
+result = extract_ticket(ticket_text)
+
+if result["first_failure_type"] is not None:
+    failure_counts[result["first_failure_type"]] += 1
+
+# Count successful and manual-review records
+status_counts = pd.Series(
+    [r["status"] for r in results]
+).value_counts()
+
+# Count valid records
+valid_records = [
+    r["record"] for r in results
+    if r["record"] is not None
+]
+
+# Count refund requests
+refund_count = sum(
+    record["wants_refund"] is True
+    for record in valid_records
+)
+
+# Count null subscriber IDs
+null_subscriber_count = sum(
+    record["subscriber_id"] is None
+    for record in valid_records
+)
+
+# Count recovered rate limits
+recovered_rate_limits = (
+    mock_llm._state["calls"] - logical_requests
+)
+
+# Print results
+print("\n--- Task 3 Summary ---")
+
+print("Total tickets:", len(results))
+print("Valid records:", len(valid_records))
+print("Manual review:", status_counts.get("manual_review", 0))
+
+print("\nFirst-attempt failure types:")
+print("Invalid JSON:", status_counts.get("invalid_json", 0))
+print("Valid JSON but schema error:",
+      failure_counts["valid_json_schema_error"])
+
+print("\nRate limits recovered:", recovered_rate_limits)
+
+print("\nValid record statistics:")
+print("Wants refund = True:", refund_count)
+print("Null subscriber ID:", null_subscriber_count)
+
+for r in results:
+    if r["first_failure_type"] == "invalid_json":
+        print(r["first_failure_reply"])
+        print(r["first_failure_type"])
