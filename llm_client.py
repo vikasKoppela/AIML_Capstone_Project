@@ -435,13 +435,12 @@ def extract_ticket(ticket_text, max_retries=2):
         except OutputParserException as exc:
             # Identify whether the first failure was invalid JSON
             # or valid JSON that failed Pydantic schema validation.
-            if attempt == 1:
-                first_failure_reply = reply
-                try:
-                    json.loads(reply)
-                    first_failure_type = "valid_json_schema_error"
-                except Exception as e:
-                    first_failure_type = "invalid_json"
+            first_failure_reply = reply
+            try:
+                json.loads(reply)
+                first_failure_type = "valid_json_schema_error"
+            except Exception as e:
+                first_failure_type = "invalid_json"
 
             # No more retries remaining
             if attempt == max_retries + 1:
@@ -486,15 +485,19 @@ for _, row in tickets_raw_df.iterrows():
     }
     results.append(output_record)
 
+results_df = pd.DataFrame(results)
+
 os.makedirs("outputs", exist_ok=True)
 
-output_path = "outputs/ticket_extractions.jsonl"
+#output_path = "outputs/ticket_extractions.jsonl"
+result_df = results_df[["ticket_id", "status", "attempts", "record"]]
 
+result_df.to_json("outputs/ticket_extractions.jsonl")
+"""
 with open(output_path, "w", encoding="utf-8") as file:
     for result in results:
         file.write(json.dumps(result) + "\n")
-
-results_df = pd.DataFrame(results)
+"""
 
 print("\n--- Extraction outcome counts ---")
 print(results_df["status"].value_counts())
@@ -510,27 +513,14 @@ failure_counts = {
     "valid_json_schema_error": 0
 }
 
-result = extract_ticket(ticket_text)
-
-if result["first_failure_type"] is not None:
-    failure_counts[result["first_failure_type"]] += 1
-
 # Count successful and manual-review records
-status_counts = pd.Series(
-    [r["status"] for r in results]
-).value_counts()
+status_counts = pd.Series([r["status"] for r in results]).value_counts()
 
 # Count valid records
-valid_records = [
-    r["record"] for r in results
-    if r["record"] is not None
-]
+valid_records = [r["record"] for r in results if r["record"] is not None]
 
 # Count refund requests
-refund_count = sum(
-    record["wants_refund"] is True
-    for record in valid_records
-)
+refund_count = sum(record["wants_refund"] is True for record in valid_records)
 
 # Count null subscriber IDs
 null_subscriber_count = sum(
@@ -543,6 +533,8 @@ recovered_rate_limits = (
     mock_llm._state["calls"] - logical_requests
 )
 
+Invalid_json_count = sum(results_df["first_failure_type"]=="invalid_json")
+json_schema_err_count = sum(results_df["first_failure_type"]=="valid_json_schema_error")
 # Print results
 print("\n--- Task 3 Summary ---")
 
@@ -551,9 +543,8 @@ print("Valid records:", len(valid_records))
 print("Manual review:", status_counts.get("manual_review", 0))
 
 print("\nFirst-attempt failure types:")
-print("Invalid JSON:", status_counts.get("invalid_json", 0))
-print("Valid JSON but schema error:",
-      failure_counts["valid_json_schema_error"])
+print("Invalid JSON:", Invalid_json_count)
+print("Valid JSON but schema error:", json_schema_err_count)
 
 print("\nRate limits recovered:", recovered_rate_limits)
 
@@ -561,7 +552,3 @@ print("\nValid record statistics:")
 print("Wants refund = True:", refund_count)
 print("Null subscriber ID:", null_subscriber_count)
 
-for r in results:
-    if r["first_failure_type"] == "invalid_json":
-        print(r["first_failure_reply"])
-        print(r["first_failure_type"])
