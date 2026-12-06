@@ -4,7 +4,6 @@ import sqlite3
 import os
 
 subscriber_df = pd.read_csv("data/raw/subscribers.csv")
-
 subscriber_df = subscriber_df.drop_duplicates()
 print("Shape after removing exact duplicate rows:", subscriber_df.shape)
 

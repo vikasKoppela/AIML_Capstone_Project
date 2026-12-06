@@ -12,6 +12,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score,f1_score,precision_score,recall_score
+from features import build_features,get_features
 
 recharges_df = pd.read_csv("data/clean/recharges.csv")
 subscribers_df = pd.read_csv("data/clean/subscribers.csv")
@@ -19,19 +20,9 @@ recharges_df["recharge_date"] = pd.to_datetime(recharges_df["recharge_date"])
 cutoff_date = pd.to_datetime('2026-03-31')
 latest_df = recharges_df[recharges_df["recharge_date"]<=cutoff_date]
 
-n_success_6m = (
-    latest_df[latest_df['status'] == 'success']
-    .groupby('subscriber_id')
-    .size()
-    .reset_index(name='n_success_6m')
-)
+n_success_6m = (latest_df[latest_df['status'] == 'success'].groupby('subscriber_id').size().reset_index(name='n_success_6m'))
 
-n_failed_6m = (
-    latest_df[latest_df['status'] == 'failed']
-    .groupby('subscriber_id')
-    .size()
-    .reset_index(name='n_failed_6m')
-)
+n_failed_6m = (latest_df[latest_df['status'] == 'failed'].groupby('subscriber_id').size().reset_index(name='n_failed_6m'))
 success_df= recharges_df[(recharges_df["recharge_date"]<=cutoff_date) & (recharges_df["status"]=="success")]
 
 last_success = success_df.groupby('subscriber_id')['recharge_date'].max().reset_index(name='last_success_date')
@@ -58,7 +49,8 @@ merged_df = subscribers_df.merge(
 
 merged_df[['n_success_6m', 'n_failed_6m']] = (merged_df[['n_success_6m', 'n_failed_6m']].fillna(0))
 
-model_df = merged_df.drop(columns=['subscriber_id', 'closure_request_logged', 'next_cycle_recharge_inr', 'churned'])
+#model_df = merged_df.drop(columns=['subscriber_id', 'closure_request_logged', 'next_cycle_recharge_inr', 'churned'])
+model_df = build_features(merged_df)
 
 Output_df = merged_df['churned']
 
@@ -301,17 +293,20 @@ lr_churn_index = list(best_lr_model.classes_).index(1)
 lr_val_prob = lr_val_prob[:, lr_churn_index]
 
 # Tuned Random Forest
-best_rf_model = RandomForestClassifier(
+best_rf_model = Pipeline([
+    ("preprocess", preprocess),
+    ("model", RandomForestClassifier(
         n_estimators=rf_grid.best_params_['n_estimators'],
         max_depth=rf_grid.best_params_['max_depth'],
         max_features=rf_grid.best_params_['max_features'],
         random_state=42
-    )
+    ))
+    ])
 
-best_rf_model.fit(X_train_tr, y_train)
+best_rf_model.fit(X_train, y_train)
 
 # Random Forest probabilities
-rf_val_prob = best_rf_model.predict_proba(X_val_tr)
+rf_val_prob = best_rf_model.predict_proba(X_val)
 
 rf_churn_index = list(best_rf_model.classes_).index(1)
 
@@ -362,7 +357,7 @@ print("\nRandom Forest Cost Curve:\n", rf_threshold_df.to_string(index=False))
 lr_test_prob = best_lr_model.predict_proba(X_test_tr)[:, lr_churn_index]
 
 # Random Forest test probabilities
-rf_test_prob = best_rf_model.predict_proba(X_test_tr)[:, rf_churn_index]
+rf_test_prob = best_rf_model.predict_proba(X_test)[:, rf_churn_index]
 
 lr_test_pred = (lr_test_prob >= lr_best_threshold["threshold"]).astype(int)
 
@@ -380,6 +375,9 @@ print("\nRandom Forest Test Results")
 for key, value in rf_test_results.items():
     print(key, ":", round(value, 3))
 
+sub_df = get_features('TP00986')
+
+print("Testing row", best_rf_model.predict_proba(sub_df))
 test_churners = len(y_test[y_test == 1])
 test_non_churners = len(y_test[y_test == 0])
 
@@ -409,7 +407,8 @@ print("Total Cost:", selected_results['Total Cost'])
 print("\ncost percentage to the no-action cost:", (selected_results['Total Cost']/(1200 * test_churners))*100)
 
 # Get feature importance values
-rf_importances = best_rf_model.feature_importances_
+#rf_importances = best_rf_model.feature_importances_
+rf_importances = best_rf_model.named_steps["model"].feature_importances_
 
 # Create DataFrame
 importance_df = pd.DataFrame({
@@ -447,7 +446,7 @@ loaded_model = joblib.load('outputs/churn_model.joblib')
 print("Model loaded successfully!")
 
 # Reloaded Random Forest test probabilities
-reload_rf_test_prob = best_rf_model.predict_proba(X_test_tr)[:, rf_churn_index]
+reload_rf_test_prob = best_rf_model.predict_proba(X_test)[:, rf_churn_index]
 
 reload_rf_test_pred = (reload_rf_test_prob >= rf_best_threshold["threshold"]).astype(int)
 

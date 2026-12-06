@@ -256,7 +256,7 @@ final_results = []
 
 for question, source in zip(questions, sources):
     retrieved = retrieve(question, k=3)
-    grounded_response, sources = answer(question)
+    grounded_response, sources_response = answer(question)
     ungrounded_response = answer_ungrounded(question)
     final_results.append({
         "question": question,
@@ -353,28 +353,22 @@ for question, fact, source in zip(questions, facts, sources):
         "expected_file": source,
         "expected_fact": str(fact),
         "hit_at_3": source in retrieved_sources,
-        "fact_in_top3": str(fact) in combined_text
+        "fact_in_top3": str(fact).strip().lower() in combined_text
     })
-    print(small_results)
-print(small_results)
+
 small_eval_df = pd.DataFrame(small_results)
-print("Evaluation rows:", len(small_eval_df))
-print(small_eval_df["hit_at_3"].isna().sum())
-print(small_eval_df["hit_at_3"].unique())
-print("Correct policy files in top 3:", small_eval_df['hit_at_3'].sum(), "/ 12")
+
+#print("Correct policy files in top 3:", small_eval_df['hit_at_3'].sum(), "/ 12")
 
 print("Expected facts in top 3 chunks:",small_eval_df['fact_in_top3'].sum(),"/ 12")
 
 def answer_small(question):
-    retrieved_chunks = retrieve_small(question, k=3)
-    top_similarity = retrieved_chunks[0]["similarity"]
+    retrieved_chunks_small = retrieve_small(question, k=3)
+    top_similarity = retrieved_chunks_small[0]["similarity"]
     if top_similarity < Reject_threshold:
         return "I don't have enough information to answer that."
 
-    context = "\n\n".join(
-        f"[{item['source']}]\n{item['text']}"
-        for item in retrieved_chunks
-    )
+    context = "\n\n".join(f"[{item['source']}]\n{item['text']}"for item in retrieved_chunks_small)
 
     system_prompt = """
     POLICY ASSISTANT
@@ -409,8 +403,4 @@ for _, row in answerable_df.iterrows():
     if expected_fact in str(response).lower():
         small_answer_correct += 1
 
-print(
-    "Small chunk grounded answers containing expected facts:",
-    small_answer_correct,
-    "/ 12"
-)
+print("Small chunk grounded answers containing expected facts:", small_answer_correct, "/ 12")
