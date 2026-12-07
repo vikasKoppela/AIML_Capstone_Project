@@ -323,6 +323,7 @@ Q3 - City-wise ranking
 2323       TP00701       Pune   248.0      237             72      237
 [2324 rows x 6 columns]
 
+
 Q3 - City-wise ranking
       subscriber_id       city   total  rank_no  dense_rank_no  row_num
 0          TP00106  Bengaluru  6876.0        1              1        1
