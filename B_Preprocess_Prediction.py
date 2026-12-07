@@ -16,6 +16,7 @@ from features import build_features,get_features
 
 recharges_df = pd.read_csv("data/clean/recharges.csv")
 subscribers_df = pd.read_csv("data/clean/subscribers.csv")
+
 recharges_df["recharge_date"] = pd.to_datetime(recharges_df["recharge_date"])
 cutoff_date = pd.to_datetime('2026-03-31')
 latest_df = recharges_df[recharges_df["recharge_date"]<=cutoff_date]
@@ -58,9 +59,7 @@ X, X_test, y, y_test = train_test_split(model_df, Output_df, test_size=0.2, stra
 
 X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-print("X - Training/validation/testing =", len(X_train),len(X_val), len(X_test))
-
-print("Churners - Training/validation/testing =", (y_train==1).sum(), (y_val==1).sum(), (y_test==1).sum())
+print("recency_days missing for:", model_df["recency_days"].isna().sum() , "subscribers")
 
 numerical_features = ['tenure_months', 'age', 'add_on_count', 'monthly_recharge_inr', 'hours_watched_per_week', 'hd_hours_per_week', 'sports_hours_per_week', 'channels_watched', 'support_calls_90d', 'n_success_6m', 'n_failed_6m', 'recency_days']
 numerical_pipeline = Pipeline([
@@ -73,6 +72,14 @@ categorical_pipeline = Pipeline([
     ("impute", SimpleImputer(strategy="most_frequent")),
     ("encode",OneHotEncoder(handle_unknown="ignore"))
 ])
+
+print("The twelve numeric features are:", numerical_features)
+print("the four categorical features are:", categorical_features)
+
+print("X - Training/validation/testing =", len(X_train),len(X_val), len(X_test))
+
+print("Churners - Training/validation/testing =", (y_train==1).sum(), (y_val==1).sum(), (y_test==1).sum())
+
 preprocess = ColumnTransformer(
     transformers=[
         ('num', numerical_pipeline, numerical_features),
@@ -83,6 +90,8 @@ preprocess = ColumnTransformer(
 X_train_tr = preprocess.fit_transform(X_train)
 X_test_tr = preprocess.transform(X_test)
 X_val_tr = preprocess.transform(X_val)
+
+print("Missing values after preprocess transform:\n",int(np.isnan(X_train_tr).sum()))
 
 feature_names = preprocess.get_feature_names_out()
 
@@ -377,7 +386,6 @@ for key, value in rf_test_results.items():
 
 sub_df = get_features('TP00986')
 
-print("Testing row", best_rf_model.predict_proba(sub_df))
 test_churners = len(y_test[y_test == 1])
 test_non_churners = len(y_test[y_test == 0])
 
@@ -423,7 +431,7 @@ importance_df = importance_df.sort_values(
 )
 
 # Display top five
-top_5_features = importance_df.head(5)
+top_5_features = importance_df.head(5).round(2)
 
 print("\nTop-5 features derived from Random forest:",top_5_features.to_string(index=False))
 

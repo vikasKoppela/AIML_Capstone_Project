@@ -92,7 +92,7 @@ print("Nearest distance:", distances[nearest_cluster])
 
 predicted_cluster = kmeans.predict(scaled_sub)
 
-print("Manual assignment:", nearest_cluster)
+print("Manual Calculation assignment:", nearest_cluster)
 print("KMeans prediction:", predicted_cluster)
 
 subscribers_df['segment_name'] = (subscribers_df['segment_id'].map(segment_names))
@@ -101,7 +101,6 @@ segments_output = subscribers_df[['subscriber_id', 'segment_id', 'segment_name']
 
 os.makedirs('outputs', exist_ok=True)
 
-subscribers_df.to_csv("data/clean/subscribers.csv", index=False)
 segments_output.to_csv('outputs/segments.csv', index=False)
 
 print("segments.csv created successfully!")

@@ -3,8 +3,8 @@ import pandas as pd
 from features import build_features, get_features
 import joblib
 from chromadb.utils import embedding_functions
-from rag_policy_assistant import collection
-from llm_client import call_llm
+from D2_rag_policy_assistant import collection
+from D1_llm_client import call_llm
 import json
 from typing import Literal
 from pydantic import BaseModel, ValidationError
@@ -45,10 +45,9 @@ merged_df = retention_df.merge(
     on='subscriber_id',
     how='left'
 )
-print(merged_df.shape)
 
 model_df = build_features(merged_df)
-print(model_df.shape)
+print("Retention subscribers dataframe shape:", model_df.shape)
 
 best_model = joblib.load("outputs/churn_model.joblib")
 
@@ -169,98 +168,6 @@ if not results_df.empty:
     print(results_df["risk_band"].value_counts())
     print("\nRecommended action counts:")
     print(results_df["recommended_action"].value_counts())
-
-"""
-def build_brief(subscriber_id):
-    subscriber_id = str(subscriber_id)
-    priority_row = retention_df[retention_df["subscriber_id"] == subscriber_id]
-
-    if priority_row.empty:
-        raise ValueError(f"{subscriber_id} not found in priority list")
-    saved_probability = float(priority_row.iloc[0]["churn_probability"])
-
-    # 2. Re-score subscriber using saved model
-    model_probability, subscriber_df = (get_churn_probability(subscriber_id))
-
-    # 3. Check probability agreement
-    assert round(saved_probability, 4) == round(model_probability, 4), (
-        f"Probability mismatch for {subscriber_id}: "
-        f"CSV={saved_probability:.4f}, "
-        f"Model={model_probability:.4f}"
-    )
-
-    # Use probability from the priority file
-    probability = saved_probability
-
-    # 4. Determine risk band
-    risk_band = get_risk_band(probability)
-
-    # 5. Read subscriber facts
-    tenure_months = int(
-        subscriber_df.iloc[0]["tenure_months"]
-    )
-
-    n_failed = int(
-        subscriber_df.iloc[0]["n_failed_6m"]
-    )
-
-    # 6. Get subscriber segment
-    segment = get_segment(subscriber_id)
-
-    # 7. Build retrieval query
-    query = create_policy_query(
-        risk_band,
-        tenure_months,
-        n_failed
-    )
-
-    # 8. Retrieve top 3 policy chunks
-    chunks = retrieve_policy_chunks(
-        query,
-        top_k=3
-    )
-
-    if len(chunks) != 3:
-        raise ValueError(
-            f"Expected 3 policy chunks, got {len(chunks)}"
-        )
-
-    # 9. Create model messages
-    system_message, user_message = create_messages(
-        subscriber_id,
-        risk_band,
-        tenure_months,
-        n_failed,
-        segment,
-        chunks
-    )
-
-    # 10. Call model
-    raw_response = call_retention_model(
-        system_message,
-        user_message
-    )
-
-    # 11. Validate model response
-    brief = validate_retention_response(
-        raw_response,
-        subscriber_id,
-        risk_band,
-        VALID_POLICY_FILES
-    )
-
-    # 12. Return facts and validated brief
-    return {
-        "subscriber_id": subscriber_id,
-        "churn_probability": probability,
-        "risk_band": risk_band,
-        "tenure_months": tenure_months,
-        "failed_recharges_6m": n_failed,
-        "segment": segment,
-        "brief": brief.model_dump()
-    }
-"""
-
 
 
 conn.close()

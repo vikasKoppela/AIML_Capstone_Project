@@ -4,7 +4,10 @@ from chromadb.utils import embedding_functions
 import pandas as pd
 import re
 from mock_llm import STOP
-from llm_client import call_llm
+from D1_llm_client import call_llm
+
+
+print("\n\n\n\n-------------------rag_policy_assistant.py ------------------\n")
 
 def chunk_text(text, size=400, overlap=60):
     """
@@ -239,7 +242,6 @@ def answer_ungrounded(question):
     return response
 grounded = ungrounded = 0
 
-print("lengths=", len(questions), len(facts), len(sources))
 for question, fact, source in zip(questions, facts, sources):
     response1, sources1 = answer(question)
     response2 = answer_ungrounded(question)
@@ -358,8 +360,6 @@ for question, fact, source in zip(questions, facts, sources):
 
 small_eval_df = pd.DataFrame(small_results)
 
-#print("Correct policy files in top 3:", small_eval_df['hit_at_3'].sum(), "/ 12")
-
 print("Expected facts in top 3 chunks:",small_eval_df['fact_in_top3'].sum(),"/ 12")
 
 def answer_small(question):
@@ -394,11 +394,11 @@ QUESTION:
 
 small_answer_correct = 0
 
-for _, row in answerable_df.iterrows():
+for que, fact in zip(questions, facts):
 
-    response = answer_small(row["question"])
+    response = answer_small(que)
 
-    expected_fact = str(row["expected_fact"]).lower()
+    expected_fact = str(fact).lower()
 
     if expected_fact in str(response).lower():
         small_answer_correct += 1

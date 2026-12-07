@@ -312,7 +312,7 @@ os.makedirs("outputs", exist_ok=True)
 
 output_df.to_csv("outputs/ticket_classification.csv", index=False)
 
-print("\ticket_classification.csv saved successfully.")
+print("\nticket_classification.csv saved successfully.")
 
 # Wrong tickets..
 
