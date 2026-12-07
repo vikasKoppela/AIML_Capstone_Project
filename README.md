@@ -77,112 +77,111 @@ Output: generated: subscribers=2415 recharges_raw=13055 tickets=150 policy_files
 - Created A_EDA.py to Exploratory Data Analysis. 
 Output:-
 ************ Info belongs to Subscriber.csv **************
-|Shape: (2415, 17)
+Shape: (2415, 17)
+Data types:
+subscriber_id                  str
+city                           str
+plan_id                        str
+tenure_months                int64
+age                        float64
+payment_mode                   str
+auto_renew                     str
+add_on_count                 int64
+monthly_recharge_inr         int64
+hours_watched_per_week     float64
+hd_hours_per_week          float64
+sports_hours_per_week      float64
+channels_watched             int64
+support_calls_90d            int64
+closure_request_logged         str
+next_cycle_recharge_inr    float64
+churned                      int64
+type: object
 
-|Data types:
-|subscriber_id                  str
-|city                           str
-|plan_id                        str
-|tenure_months                int64
-|age                        float64
-|payment_mode                   str
-|auto_renew                     str
-|add_on_count                 int64
-|monthly_recharge_inr         int64
-|hours_watched_per_week     float64
-|hd_hours_per_week          float64
-|sports_hours_per_week      float64
-|channels_watched             int64
-|support_calls_90d            int64
-|closure_request_logged         str
-|next_cycle_recharge_inr    float64
-|churned                      int64
-dtype: object
+issing value count:
+subscriber_id                0
+city                         0
+plan_id                      0
+tenure_months                0
+age                         99
+payment_mode               116
+auto_renew                   0
+add_on_count                 0
+monthly_recharge_inr         0
+hours_watched_per_week       0
+hd_hours_per_week            0
+sports_hours_per_week        0
+channels_watched             0
+support_calls_90d            0
+closure_request_logged       0
+next_cycle_recharge_inr    516
+churned                      0
+type: int64
 
-Missing value count:
-|subscriber_id                0
-|city                         0
-|plan_id                      0
-|tenure_months                0
-|age                         99
-|payment_mode               116
-|auto_renew                   0
-|add_on_count                 0
-|monthly_recharge_inr         0
-|hours_watched_per_week       0
-|hd_hours_per_week            0
-|sports_hours_per_week        0
-|channels_watched             0
-|support_calls_90d            0
-|closure_request_logged       0
-|next_cycle_recharge_inr    516
-|churned                      0
-dtype: int64
+Missing value count Percentage:
+subscriber_id               0.000000
+city                        0.000000
+plan_id                     0.000000
+tenure_months               0.000000
+age                         4.099379
+payment_mode                4.803313
+auto_renew                  0.000000
+add_on_count                0.000000
+monthly_recharge_inr        0.000000
+hours_watched_per_week      0.000000
+hd_hours_per_week           0.000000
+sports_hours_per_week       0.000000
+channels_watched            0.000000
+support_calls_90d           0.000000
+closure_request_logged      0.000000
+next_cycle_recharge_inr    21.366460
+churned                     0.000000
+type: float64
 
-|Missing value count Percentage:
-|subscriber_id               0.000000
-|city                        0.000000
-|plan_id                     0.000000
-|tenure_months               0.000000
-|age                         4.099379
-|payment_mode                4.803313
-|auto_renew                  0.000000
-|add_on_count                0.000000
-|monthly_recharge_inr        0.000000
-|hours_watched_per_week      0.000000
-|hd_hours_per_week           0.000000
-|sports_hours_per_week       0.000000
-|channels_watched            0.000000
-|support_calls_90d           0.000000
-|closure_request_logged      0.000000
-|next_cycle_recharge_inr    21.366460
-|churned                     0.000000
-dtype: float64
-
-|Exact duplicate rows = 15
-|Distinct subscriber Ids = 2400
-|Blank age values: 99
-|count of age values outside 10-100: 6
-|Blank payment_mode values: 116
-|distinct raw city spellings = 22
-|distinct raw auto_renew spellings = 6
-|Blank next_cycle_recharge_inr values: 516
+Exact duplicate rows = 15
+Distinct subscriber Ids = 2400
+Blank age values: 99
+count of age values outside 10-100: 6
+Blank payment_mode values: 116
+distinct raw city spellings = 22
+distinct raw auto_renew spellings = 6
+Blank next_cycle_recharge_inr values: 516
 
 ************ Info belongs to Recharges.csv **************
-|Shape: (13055, 6)
+Shape: (13055, 6)
 
-Data types:
-|recharge_id      str
-|subscriber_id    str
-|recharge_date    str
-|amount_inr       str
-|status           str
-|channel          str
-dtype: object
+ata types:
+recharge_id      str
+subscriber_id    str
+recharge_date    str
+amount_inr       str
+status           str
+channel          str
+type: object
 
-|Missing value count:
-|recharge_id      0
-|subscriber_id    0
-|recharge_date    0
-|amount_inr       0
-|status           0
-|channel          0
-dtype: int64
+Missing value count:
+recharge_id      0
+subscriber_id    0
+recharge_date    0
+amount_inr       0
+status           0
+channel          0
+type: int64
 
-|Missing value count Percentage:
-|recharge_id      0.0
-|subscriber_id    0.0
-|recharge_date    0.0
-|amount_inr       0.0
-|status           0.0
-|channel          0.0
-dtype: float64
+Missing value count Percentage:
+recharge_id      0.0
+subscriber_id    0.0
+recharge_date    0.0
+amount_inr       0.0
+status           0.0
+channel          0.0
+type: float64
 
-|Exact duplicate rows = 60
-|Distinct recharge Ids = 12995
-|values that are not plain numbers = 366
-|distinct raw status spellings = 6
-|no of rows whose subscriber_id does not exist in recharges = 10
+Exact duplicate rows = 60
+Distinct recharge Ids = 12995
+values that are not plain numbers = 366
+distinct raw status spellings = 6
+no of rows whose subscriber_id does not exist in recharges = 10
 
 Report:
 - Dataset dimensions before and after cleaning.
@@ -194,50 +193,50 @@ Report:
 
 ## Task - 3
 ************ cleaning subscribers.csv **************
-|Subscribers shape after removing exact duplicate rows: (2400, 17)
+Subscribers shape after removing exact duplicate rows: (2400, 17)
 
-|city
-|Mumbai       524
-|Delhi        436
-|Chennai      391
-|Bengaluru    386
-|Hyderabad    262
-|Pune         245
-|Kolkata      156
-|Name: count, dtype: int64
+city
+Mumbai       524
+Delhi        436
+Chennai      391
+Bengaluru    386
+Hyderabad    262
+Pune         245
+Kolkata      156
+Name: count, dtype: int64
 
-|auto_renew
-|No     1355
-|Yes    1045
-|Name: count, dtype: int64
+auto_renew
+No     1355
+Yes    1045
+Name: count, dtype: int64
 
-|missing age count = 104
-|missing payment mode count = 114
-|Churned subscribers =  514
-|Churned subscribers percentage = 21.42 %
-|Successfully cleaned the data and saved in data/clean/subscribers.csv
+missing age count = 104
+missing payment mode count = 114
+Churned subscribers =  514
+Churned subscribers percentage = 21.42 %
+Successfully cleaned the data and saved in data/clean/subscribers.csv
 
 ## Task = 4
-|************ cleaning recharges.csv **************
+************ cleaning recharges.csv **************
 - Removed duplicates using drop_duplicates() function. 
 |Rows after removing duplicates and subscribers not present in subsciber.csv is: 12985
 
-|status
-|success    11442
-|failed      1422
-|pending      121
-|Name: count, dtype: int64
+status
+success    11442
+failed      1422
+pending      121
+Name: count, dtype: int64
 
 - Rebuilt non numeric amount using **recharges_df["amount_inr"] = pd.to_numeric(recharges_df["amount_inr"], errors="coerce")**
-|Rebuild count of non numneric amount: 364
-|Data type of recharge_date: datetime64[us]
-|Total successful recharge amount INR 6457573.0
-|Successfully cleaned the data and saved in data/clean/recharges.csv
-|Successfully copied plans data into data/clean/plans.csv
-          name
-|0  subscribers
-|1    recharges
-|2        plans
+Rebuild count of non numneric amount: 364
+Data type of recharge_date: datetime64[us]
+Total successful recharge amount INR 6457573.0
+Successfully cleaned the data and saved in data/clean/recharges.csv
+Successfully copied plans data into data/clean/plans.csv
+          ame
+0  subscribers
+1    recharges
+2        plans
 
 ## Task - 5
 
@@ -259,20 +258,20 @@ All four SQL queries are maintained in `sql/queries.sql` and executed from Pytho
 - Calculated total revenue, average recharge amount and distinct subscriber count for each plan.
 - Ordered results by total revenue in descending order.
 
-|Q1 - Revenue by plan
-       |plan_name  total_revenue  avg_recharge  unique_subscribers
-|0       Premium      1471199.0        860.35                 339
-|1      Standard      1323622.0        492.60                 559
-|2   Standard HD      1283471.0        645.61                 407
-|3  Premium Plus      1262398.0       1075.30                 228
-|4         Basic       782554.0        326.61                 493
-|5    Basic Lite       334329.0        224.83                 298
+Q1 - Revenue by plan
+       plan_name  total_revenue  avg_recharge  unique_subscribers
+0       Premium      1471199.0        860.35                 339
+1      Standard      1323622.0        492.60                 559
+2   Standard HD      1283471.0        645.61                 407
+3  Premium Plus      1262398.0       1075.30                 228
+4         Basic       782554.0        326.61                 493
+5    Basic Lite       334329.0        224.83                 298
 
 - Cross-checked the Premium plan results using Pandas merge and groupby.
 
-|Revenue calculated from pandas group for validation (Premium)
-|plan_name  total_revenue  avg_recharge  unique_subscribers
-|Premium      1471199.0        860.35                 339
+Revenue calculated from pandas group for validation (Premium)
+plan_name  total_revenue  avg_recharge  unique_subscribers
+Premium      1471199.0        860.35                 339
 
 ### Q2 – Subscribers Who Never Successfully Recharged
 
@@ -283,21 +282,21 @@ All four SQL queries are maintained in `sql/queries.sql` and executed from Pytho
 
 An INNER JOIN would exclude subscribers without successful recharges because no matching recharge records exist. Therefore, it would silently hide these 76 subscribers.
 
-|Q2 - Never successfully recharged
-    |subscriber_id  tenure_months       city
-|0        TP01847              0     Mumbai
-|1        TP01369              0     Mumbai
-|2        TP00878              1     Mumbai
-|3        TP00430              0      Delhi
-|4        TP00073              0       Pune
-|..           ...            ...        ...
-|71       TP01629              0  Hyderabad
-|72       TP00644              0    Chennai
-|73       TP01134              0      Delhi
-|74       TP01486              0    Chennai
-|75       TP02029              0    Chennai
+Q2 - Never successfully recharged
+    subscriber_id  tenure_months       city
+0        TP01847              0     Mumbai
+1        TP01369              0     Mumbai
+2        TP00878              1     Mumbai
+3        TP00430              0      Delhi
+4        TP00073              0       Pune
+..           ...            ...        ...
+71       TP01629              0  Hyderabad
+72       TP00644              0    Chennai
+73       TP01134              0      Delhi
+74       TP01486              0    Chennai
+75       TP02029              0    Chennai
 
-|[76 rows x 3 columns]
+[76 rows x 3 columns]
 
 ### Q3 – Ranking Within a City
 
@@ -309,54 +308,52 @@ Three ranking functions were compared:
 - DENSE_RANK(): Assigns equal ranks to tied values without skipping subsequent ranks.
 - ROW_NUMBER(): Assigns a unique sequential number to every subscriber.
 
-|Q3 - City-wise ranking
-      |subscriber_id       city   total  rank_no  dense_rank_no  row_num
-|0          TP00106  Bengaluru  6876.0        1              1        1
-|1          TP00126  Bengaluru  6876.0        1              1        2
-|2          TP00552  Bengaluru  6876.0        1              1        3
-|3          TP01173  Bengaluru  6876.0        1              1        4
-|4          TP01287  Bengaluru  6876.0        1              1        5
-|...            ...        ...     ...      ...            ...      ...
-|2319       TP00506       Pune   498.0      233             69      233
-|2320       TP01261       Pune   498.0      233             69      234
-|2321       TP00167       Pune   496.0      235             70      235
-|2322       TP01501       Pune   449.0      236             71      236
-|2323       TP00701       Pune   248.0      237             72      237
+Q3 - City-wise ranking
+      subscriber_id       city   total  rank_no  dense_rank_no  row_num
+0          TP00106  Bengaluru  6876.0        1              1        1
+1          TP00126  Bengaluru  6876.0        1              1        2
+2          TP00552  Bengaluru  6876.0        1              1        3
+3          TP01173  Bengaluru  6876.0        1              1        4
+4          TP01287  Bengaluru  6876.0        1              1        5
+...            ...        ...     ...      ...            ...      ...
+2319       TP00506       Pune   498.0      233             69      233
+2320       TP01261       Pune   498.0      233             69      234
+2321       TP00167       Pune   496.0      235             70      235
+2322       TP01501       Pune   449.0      236             71      236
+2323       TP00701       Pune   248.0      237             72      237
+[2324 rows x 6 columns]
 
-|[2324 rows x 6 columns]
+Q3 - City-wise ranking
+      subscriber_id       city   total  rank_no  dense_rank_no  row_num
+0          TP00106  Bengaluru  6876.0        1              1        1
+1          TP00126  Bengaluru  6876.0        1              1        2
+2          TP00552  Bengaluru  6876.0        1              1        3
+3          TP01173  Bengaluru  6876.0        1              1        4
+4          TP01287  Bengaluru  6876.0        1              1        5
+...            ...        ...     ...      ...            ...      ...
+2319       TP00506       Pune   498.0      233             69      233
+2320       TP01261       Pune   498.0      233             69      234
+2321       TP00167       Pune   496.0      235             70      235
+2322       TP01501       Pune   449.0      236             71      236
+2323       TP00701       Pune   248.0      237             72      237
+[2324 rows x 6 columns]
 
-|Q3 - City-wise ranking
-      |subscriber_id       city   total  rank_no  dense_rank_no  row_num
-|0          TP00106  Bengaluru  6876.0        1              1        1
-|1          TP00126  Bengaluru  6876.0        1              1        2
-|2          TP00552  Bengaluru  6876.0        1              1        3
-|3          TP01173  Bengaluru  6876.0        1              1        4
-|4          TP01287  Bengaluru  6876.0        1              1        5
-|...            ...        ...     ...      ...            ...      ...
-|2319       TP00506       Pune   498.0      233             69      233
-|2320       TP01261       Pune   498.0      233             69      234
-|2321       TP00167       Pune   496.0      235             70      235
-|2322       TP01501       Pune   449.0      236             71      236
-|2323       TP00701       Pune   248.0      237             72      237
+per city, how many subscribers have RANK() = 1:
+         ity  count(*)
+0  Bengaluru        10
+1    Chennai        10
+2      Delhi         5
+3  Hyderabad         5
+4    Kolkata         2
+5     Mumbai         6
+6       Pune         4
 
-|[2324 rows x 6 columns]
-
-|per city, how many subscribers have RANK() = 1:
-         city  count(*)
-|0  Bengaluru        10
-|1    Chennai        10
-|2      Delhi         5
-|3  Hyderabad         5
-|4    Kolkata         2
-|5     Mumbai         6
-|6       Pune         4
-
-|For Kolkata the first four rows:
-|   subscriber_id     city   total  rank_no  dense_rank_no  row_num
-|0       TP00074  Kolkata  6876.0        1              1        1
-|1       TP00917  Kolkata  6876.0        1              1        2
-|2       TP00143  Kolkata  6582.0        3              2        3
-|3       TP01355  Kolkata  6582.0        3              2        4
+For Kolkata the first four rows:
+   subscriber_id     city   total  rank_no  dense_rank_no  row_num
+0       TP00074  Kolkata  6876.0        1              1        1
+1       TP00917  Kolkata  6876.0        1              1        2
+2       TP00143  Kolkata  6582.0        3              2        3
+3       TP01355  Kolkata  6582.0        3              2        4
 
 ### Q4 – Running Total
 
@@ -364,13 +361,13 @@ Three ranking functions were compared:
 - Used SUM() OVER() to calculate the cumulative recharge amount.
 - Ordered the calculations by recharge date and recharge ID.
 
-|Q4 - Running total
-|   subscriber_id recharge_id        recharge_date  amount_inr  running_total
-|0       TP00010     R000053  2025-10-15 00:00:00       498.0          498.0
-|1       TP00010     R000055  2025-12-15 00:00:00       498.0          996.0
-|2       TP00010     R000056  2026-01-15 00:00:00       498.0         1494.0
-|3       TP00010     R000057  2026-02-15 00:00:00       498.0         1992.0
-|4       TP00010     R000058  2026-03-13 00:00:00       498.0         2490.0
+Q4 - Running total
+   subscriber_id recharge_id        recharge_date  amount_inr  running_total
+0       TP00010     R000053  2025-10-15 00:00:00       498.0          498.0
+1       TP00010     R000055  2025-12-15 00:00:00       498.0          996.0
+2       TP00010     R000056  2026-01-15 00:00:00       498.0         1494.0
+3       TP00010     R000057  2026-02-15 00:00:00       498.0         1992.0
+4       TP00010     R000058  2026-03-13 00:00:00       498.0         2490.0
 
 Results:
 - Successful recharge records: 5
@@ -395,15 +392,15 @@ Results:
 
 ## Task - 2
 `output` :- 
-|recency_days missing for: 76 subscribers
+recency_days missing for: 76 subscribers
 
-|The twelve numeric features are: ['tenure_months', 'age', 'add_on_count', 'monthly_recharge_inr', 'hours_watched_per_week', 'hd_hours_per_week', 'sports_hours_per_week', 'channels_watched', 'support_calls_90d', 'n_success_6m', 'n_failed_6m', 'recency_days']
+The twelve numeric features are: ['tenure_months', 'age', 'add_on_count', 'monthly_recharge_inr', 'hours_watched_per_week', 'hd_hours_per_week', 'sports_hours_per_week', 'channels_watched', 'support_calls_90d', 'n_success_6m', 'n_failed_6m', 'recency_days']
 
-|the four categorical features are: ['city', 'plan_id', 'payment_mode', 'auto_renew']
+the four categorical features are: ['city', 'plan_id', 'payment_mode', 'auto_renew']
 
-|X - Training/validation/testing = 1440 480 480
+X - Training/validation/testing = 1440 480 480
 
-|Churners - Training/validation/testing = 308 103 103
+Churners - Training/validation/testing = 308 103 103
 
 - Training set is used for training the model
 - Validation set is used for hyperparameter tuning and finding final parameters 
@@ -426,9 +423,9 @@ Full-data mean tenure: 22.46
 
 ## Task - 4
 
-************** Baseline (Dummy Classifier)) ***************
-|Baseline Accuracy: 0.785
-|Baseline Churn F1: 0.0
+************** Baseline (Dummy Classifier) ***************
+Baseline Accuracy: 0.785
+Baseline Churn F1: 0.0
 
 ************** Logistic Regression ***************
 Accuracy : 0.833
@@ -475,12 +472,12 @@ the number of combinations (45)
 - 45 * 5 (Stratified K-folds)
 the number of model fits behind the scenes (225)
 
-|Logistic Regression Best Parameters: {'C': 10}
-|Best Mean CV F1: 0.507
+Logistic Regression Best Parameters: {'C': 10}
+Best Mean CV F1: 0.507
 
-|Random Forest Best Parameters: {'max_depth': 8, 'max_features': 5, 'n_estimators': 100}
-|Best Mean CV F1: 0.436
-|Standard Deviation: 0.059
+Random Forest Best Parameters: {'max_depth': 8, 'max_features': 5, 'n_estimators': 100}
+Best Mean CV F1: 0.436
+Standard Deviation: 0.059
 
 - Random Forest model is more consistent across folds.
 
@@ -771,38 +768,39 @@ Recovered rate limits: 3
 ## Task - 2
 
 - Shape of `data/raw/tickets.csv`
-|(146, 4)
 
-|WEAK PROMPT
-|----------------------------------------
-|Valid labels: 0 out of 146
-|Correct predictions: 0 out of 146
-|Accuracy: 0.00%
-|Total API calls: 164
-|Recovered rate limits: 18
+(146, 4)
 
-|STRONG ZERO-SHOT PROMPT
-|----------------------------------------
-|Valid labels: 146 out of 146
-|Correct predictions: 123 out of 146
-|Accuracy: 84.25%
-|Total API calls: 164
-|Recovered rate limits: 18
+WEAK PROMPT
+----------------------------------------
+Valid labels: 0 out of 146
+Correct predictions: 0 out of 146
+Accuracy: 0.00%
+Total API calls: 164
+Recovered rate limits: 18
 
-|FEW-SHOT PROMPT
-|----------------------------------------
-|Valid labels: 146 out of 146
-|Correct predictions: 142 out of 146
-|Accuracy: 97.26%
-|Total API calls: 164
-|Recovered rate limits: 18
+STRONG ZERO-SHOT PROMPT
+----------------------------------------
+Valid labels: 146 out of 146
+Correct predictions: 123 out of 146
+Accuracy: 84.25%
+Total API calls: 164
+Recovered rate limits: 18
 
-|Incorrectly classified few-shot tickets:
+FEW-SHOT PROMPT
+----------------------------------------
+Valid labels: 146 out of 146
+Correct predictions: 142 out of 146
+Accuracy: 97.26%
+Total API calls: 164
+Recovered rate limits: 18
+
+Incorrectly classified few-shot tickets:
     ticket_id true_category zero_shot      few_shot
-|39      T0041   plan_change   billing       billing
-|91      T0094  cancellation    signal        signal
-|106     T0110        signal    signal  cancellation
-|132     T0136        signal    signal  cancellation
+39      T0041   plan_change   billing       billing
+91      T0094  cancellation    signal        signal
+106     T0110        signal    signal  cancellation
+132     T0136        signal    signal  cancellation
 
 - All four tickets have two different things, a recharge and a plan change, or cancellation and signal problems.
 
@@ -814,39 +812,39 @@ Recovered rate limits: 3
 
 `Output:-`
 
-|String urgency converted: 3
+String urgency converted: 3
 
-|Urgency data type: int
-|Validation error: field = ('urgency',) | error type = less_than_equal
-|Validation error: field = ('category',) | error type = literal_error
+Urgency data type: int
 
-|--- Extraction outcome counts ---
-|status
-|valid            146
-|manual_review      4
-|Name: count, dtype: int64
+Validation error: field = ('urgency',) | error type = less_than_equal
+Validation error: field = ('category',) | error type = literal_error
 
-|--- Attempt counts ---
-|attempts
-|1    118
-|2     28
-|3      4
-|Name: count, dtype: int64
+--- Extraction outcome counts ---
+status
+valid            146
+manual_review      4
+Name: count, dtype: int64
 
-|--- Task 3 Summary ---
-|Total tickets: 150
-|Valid records: 146
-|Manual review: 4
+--- Attempt counts ---
+attempts
+1    118
+2     28
+3      4
+Name: count, dtype: int64
 
-|First-attempt failure types:
-|Invalid JSON: 16
-|Valid JSON but schema error: 16
+--- Task 3 Summary ---
+Total tickets: 150
+Valid records: 146
+Manual review: 4
 
-|Rate limits recovered: 23
+First-attempt failure types:
+Invalid JSON: 16
+Valid JSON but schema error: 16
+Rate limits recovered: 23
 
-|Valid record statistics:
-|Wants refund = True: 31
-|Null subscriber ID: 75
+Valid record statistics:
+Wants refund = True: 31
+Null subscriber ID: 75
 
 
 ## Task - 4
@@ -855,93 +853,91 @@ Recovered rate limits: 3
 
 `Output :-`
 
-|cancellation_policy - 2
-|plan_change_policy - 3
-|recharge_and_refund_policy - 3
-|retention_offers_policy - 3
-|technical_support_policy - 2
-|Total chunk count - 13
+cancellation_policy - 2
+plan_change_policy - 3
+recharge_and_refund_policy - 3
+retention_offers_policy - 3
+technical_support_policy - 2
+Total chunk count - 13
 
-|Stored chunks: 13
+Stored chunks: 13
 
-|Correct sources count for k=3: 12
-|Correct sources count for k=1: 12
+Correct sources count for k=3: 12
+Correct sources count for k=1: 12
 
-|Answerable Top-1 similarities 0.334 to 0.637, mean = 0.514
+Answerable Top-1 similarities 0.334 to 0.637, mean = 0.514
+Un Answerable similarities: [0.069, -0.047, 0.295, 0.304]
 
-|Un Answerable similarities: [0.069, -0.047, 0.295, 0.304]
+Keyword baseline accuracy: 9 / 12
 
-|Keyword baseline accuracy: 9 / 12
+Rejection Threshold: 0.31884780526161194
 
-|Rejection Threshold: 0.31884780526161194
+Grounded Answers containing expected fact = 12
 
-|Grounded Answers containing expected fact = 12
+ungrounded fallback sentences count = 0
 
-|ungrounded fallback sentences count = 0
+Un Grounded Answer: As of my last update, this is usually processed within 3 working days and the fee is typically INR 500.
+- with the ungrounded prompt every question receives the same confident invented answer.
+Evaluation saved successfully! - `outputs/rag_eval.csv`
 
-|Un Grounded Answer: As of my last update, this is usually processed within 3 working days and the fee is typically INR 500.
--  with the ungrounded prompt every question receives the same confident invented answer.
+cancellation_policy.txt - 4
+plan_change_policy.txt - 5
+recharge_and_refund_policy.txt - 6
+retention_offers_policy.txt - 5
+technical_support_policy.txt - 5
+Total small chunks: 25
 
-|Evaluation saved successfully! - `outputs/rag_eval.csv`
+Stored small chunks: 25
 
-|cancellation_policy.txt - 4
-|plan_change_policy.txt - 5
-|recharge_and_refund_policy.txt - 6
-|retention_offers_policy.txt - 5
-|technical_support_policy.txt - 5
-|Total small chunks: 25
-|Stored small chunks: 25
-
-|Expected facts in top 3 chunks: 11 / 12
-
-|Small chunk grounded answers containing expected facts: 8 / 12
+Expected facts in top 3 chunks: 11 / 12
+Small chunk grounded answers containing expected facts: 8 / 12
 
 - Smaller chunks can lose information because splitting documents into very small segments may separate important context that depend on surrounding sentences. As a result, the retrieval system may return incomplete information, making it harder for the LLM to generate accurate and contextually relevant answers.
 
 ## Task - 5
 
-|Successfully generated brief: TP00798
-|Successfully generated brief: TP02346
-|Successfully generated brief: TP02228
-|Successfully generated brief: TP00923
-|Successfully generated brief: TP00986
-|Successfully generated brief: TP00453
-|Successfully generated brief: TP00061
-|Successfully generated brief: TP01620
-|Successfully generated brief: TP00188
-|Successfully generated brief: TP02317
-|Successfully generated brief: TP01548
-|Successfully generated brief: TP01015
-|Successfully generated brief: TP00834
-|Successfully generated brief: TP00447
-|Successfully generated brief: TP02113
+Successfully generated brief: TP00798
+Successfully generated brief: TP02346
+Successfully generated brief: TP02228
+Successfully generated brief: TP00923
+Successfully generated brief: TP00986
+Successfully generated brief: TP00453
+Successfully generated brief: TP00061
+Successfully generated brief: TP01620
+Successfully generated brief: TP00188
+Successfully generated brief: TP02317
+Successfully generated brief: TP01548
+Successfully generated brief: TP01015
+Successfully generated brief: TP00834
+Successfully generated brief: TP00447
+Successfully generated brief: TP02113
 
-|Retention Copilot Summary
-|Valid briefs: 15/15
+Retention Copilot Summary
+Valid briefs: 15/15
 
-|`retention_briefs.jsonl` saved successfully
+`retention_briefs.jsonl` saved successfully
 
-|['subscriber_id', 'risk_band', 'recommended_action', 'policy_source']
-  |subscriber_id risk_band                                 recommended_action                policy_source
-|0       TP00798      High  Offer an auto-renew setup call and a 7 day gra...  retention_offers_policy.txt
-|1       TP02346      High  Offer an auto-renew setup call and a 7 day gra...  retention_offers_policy.txt
-|2       TP02228      High  Offer a loyalty discount of 15 percent on the ...  retention_offers_policy.txt
-|3       TP00923      High  Offer a loyalty discount of 15 percent on the ...  retention_offers_policy.txt
-|4       TP00986      High             Offer a free add-on pack for 2 months.  retention_offers_policy.txt
+['subscriber_id', 'risk_band', 'recommended_action', 'policy_source']
+  subscriber_id risk_band                                 recommended_action                policy_source
+0       TP00798      High  Offer an auto-renew setup call and a 7 day gra...  retention_offers_policy.txt
+1       TP02346      High  Offer an auto-renew setup call and a 7 day gra...  retention_offers_policy.txt
+2       TP02228      High  Offer a loyalty discount of 15 percent on the ...  retention_offers_policy.txt
+3       TP00923      High  Offer a loyalty discount of 15 percent on the ...  retention_offers_policy.txt
+4       TP00986      High             Offer a free add-on pack for 2 months.  retention_offers_policy.txt
 
-|Risk band counts:
-|risk_band
-|High      14
-|Medium     1
-|Name: count, dtype: int64
+Risk band counts:
+risk_band
+High      14
+Medium     1
+Name: count, dtype: int64
 
-|Recommended action counts:
-|recommended_action
-|Offer a free add-on pack for 2 months.                                 6
-|Offer an auto-renew setup call and a 7 day grace extension.            4
-|Offer a loyalty discount of 15 percent on the next three recharges.    4
-|No retention offer applies; keep monitoring the account.               1
-|Name: count, dtype: int64
+Recommended action counts:
+recommended_action
+Offer a free add-on pack for 2 months.                                 6
+Offer an auto-renew setup call and a 7 day grace extension.            4
+Offer a loyalty discount of 15 percent on the next three recharges.    4
+No retention offer applies; keep monitoring the account.               1
+Name: count, dtype: int64
 
 # Limitations and Next Steps
 
